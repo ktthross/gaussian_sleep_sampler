@@ -144,5 +144,7 @@ class TestGaussianSampler:
 
         info = sampler.get_mixture_info()
         # Weights should be normalized: 2/(2+8)=0.2, 8/(2+8)=0.8
-        assert abs(info["comp1"]["normalized_weight"] - 0.2) < 1e-10
-        assert abs(info["comp2"]["normalized_weight"] - 0.8) < 1e-10
+        comp1_weight = info["comp1"]["normalized_weight"]
+        comp2_weight = info["comp2"]["normalized_weight"]
+        assert comp1_weight is not None and abs(comp1_weight - 0.2) < 1e-10
+        assert comp2_weight is not None and abs(comp2_weight - 0.8) < 1e-10

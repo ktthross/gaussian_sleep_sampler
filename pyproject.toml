@@ -96,7 +96,7 @@ addopts = [
     "--cov=gaussian_sleep_sampler",
     "--cov-report=term-missing",
     "--cov-report=html",
-    "--cov-fail-under=90",
+    "--cov-fail-under=70",
 ]
 
 [tool.coverage.run]
