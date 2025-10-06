@@ -1,15 +1,16 @@
 # Gaussian Sleep Sampler
 
-A Python package for sampling from Gaussian distributions with configurable bounds using only native Python functions.
+A Python package for sampling from multimodal Gaussian distributions with configurable bounds and normalized weights using only native Python functions.
 
 ## Features
 
-- Sample from one or more Gaussian distributions
-- Configurable mean and standard deviation for each distribution
-- Hard upper and lower bounds on sampling
-- Pure Python implementation (no external dependencies)
-- Type hints and comprehensive documentation
-- Full test coverage
+- **Multimodal sampling**: Sample from mixtures of Gaussian distributions
+- **Normalized weights**: Component weights automatically normalized to sum to 1
+- **Configurable parameters**: Mean, standard deviation, and weight for each component
+- **Bounded sampling**: Hard upper and lower bounds with rejection sampling
+- **Pure Python**: No external dependencies, uses only native Python functions
+- **Type hints**: Full type annotation support for Python 3.10+
+- **Comprehensive API**: Easy component management and mixture analysis
 
 ## Installation
 
@@ -22,132 +23,150 @@ pip install gaussian-sleep-sampler
 ```python
 from gaussian_sleep_sampler import GaussianSampler
 
-# Create a sampler with a single distribution
-sampler = GaussianSampler(mean=0.0, std=1.0, lower_bound=-2.0, upper_bound=2.0)
+# Create a multimodal sampler
+sampler = GaussianSampler()
 
-# Sample a single value
+# Add components with different weights (automatically normalized)
+sampler.add_component("low", mean=2.0, std=0.5, weight=0.3)
+sampler.add_component("high", mean=8.0, std=1.0, weight=0.7)
+
+# Sample from the mixture (selects components based on normalized weights)
 value = sampler.sample()
 print(f"Sampled value: {value}")
 
-# Sample multiple values
+# Sample multiple values from the mixture
 values = sampler.sample_multiple(10)
 print(f"Sampled values: {values}")
 
-# Create a multi-distribution sampler
-multi_sampler = GaussianSampler()
-multi_sampler.add_distribution("fast", mean=1.0, std=0.5, lower_bound=0.5, upper_bound=2.0)
-multi_sampler.add_distribution("slow", mean=5.0, std=1.0, lower_bound=3.0, upper_bound=8.0)
+# Sample from a specific component
+low_value = sampler.sample_from_component("low")
+high_value = sampler.sample_from_component("high")
 
-# Sample from a specific distribution
-fast_value = multi_sampler.sample_from("fast")
-slow_value = multi_sampler.sample_from("slow")
-
-# Sample from all distributions
-all_values = multi_sampler.sample_all()
+# Get mixture information
+mixture_info = sampler.get_mixture_info()
+print(f"Mixture components: {mixture_info}")
 ```
 
 ## API Reference
 
 ### GaussianSampler
 
-The main class for sampling from Gaussian distributions.
+The main class for multimodal Gaussian sampling.
 
 #### Constructor
 
 ```python
-GaussianSampler(mean=None, std=None, lower_bound=None, upper_bound=None, max_attempts=1000)
+GaussianSampler(mean=None, std=None, weight=1.0, lower_bound=None, upper_bound=None, max_attempts=1000)
 ```
 
 **Parameters:**
-- `mean` (float, optional): Mean of the default distribution
-- `std` (float, optional): Standard deviation of the default distribution
-- `lower_bound` (float, optional): Lower bound for sampling
-- `upper_bound` (float, optional): Upper bound for sampling
+- `mean` (float, optional): Mean of the initial component
+- `std` (float, optional): Standard deviation of the initial component
+- `weight` (float): Weight of the initial component (default: 1.0)
+- `lower_bound` (float, optional): Lower bound for the initial component
+- `upper_bound` (float, optional): Upper bound for the initial component
 - `max_attempts` (int): Maximum attempts for bounded sampling (default: 1000)
 
 #### Methods
 
-##### `add_distribution(name, mean, std, lower_bound=None, upper_bound=None)`
+##### `add_component(name, mean, std, weight=1.0, lower_bound=None, upper_bound=None)`
 
-Add a named distribution to the sampler.
+Add a named component to the multimodal sampler.
 
 **Parameters:**
-- `name` (str): Name of the distribution
-- `mean` (float): Mean of the distribution
-- `std` (float): Standard deviation of the distribution
-- `lower_bound` (float, optional): Lower bound for this distribution
-- `upper_bound` (float, optional): Upper bound for this distribution
+- `name` (str): Name of the component
+- `mean` (float): Mean of the Gaussian component
+- `std` (float): Standard deviation of the component
+- `weight` (float): Weight of this component (will be normalized, default: 1.0)
+- `lower_bound` (float, optional): Lower bound for this component
+- `upper_bound` (float, optional): Upper bound for this component
 
 ##### `sample()`
 
-Sample a single value from the default distribution.
+Sample a single value from the multimodal distribution.
 
-**Returns:** `float` - A sampled value
+**Returns:** `float` - A sampled value from the mixture
 
-##### `sample_from(name)`
+##### `sample_from_component(name)`
 
-Sample a single value from a named distribution.
+Sample a single value from a specific component.
 
 **Parameters:**
-- `name` (str): Name of the distribution to sample from
+- `name` (str): Name of the component to sample from
 
-**Returns:** `float` - A sampled value
+**Returns:** `float` - A sampled value from the specified component
 
 ##### `sample_multiple(n)`
 
-Sample multiple values from the default distribution.
+Sample multiple values from the multimodal distribution.
 
 **Parameters:**
 - `n` (int): Number of values to sample
 
-**Returns:** `list[float]` - List of sampled values
+**Returns:** `list[float]` - List of sampled values from the mixture
 
-##### `sample_all()`
+##### `get_mixture_info()`
 
-Sample one value from each distribution.
+Get information about all components in the mixture.
 
-**Returns:** `dict[str, float]` - Dictionary mapping distribution names to sampled values
+**Returns:** `dict[str, dict[str, float | None]]` - Component information with normalized weights
+
+##### `get_component_samples(n)`
+
+Get expected number of samples from each component.
+
+**Parameters:**
+- `n` (int): Total number of samples
+
+**Returns:** `dict[str, int]` - Expected sample count per component
 
 ## Examples
 
-### Basic Usage
+### Basic Multimodal Sampling
 
 ```python
 from gaussian_sleep_sampler import GaussianSampler
 
-# Simple sampler with bounds
-sampler = GaussianSampler(mean=2.5, std=0.8, lower_bound=1.0, upper_bound=4.0)
+# Create a bimodal sampler (two peaks)
+sampler = GaussianSampler()
+sampler.add_component("low", mean=2.0, std=0.5, weight=0.3)   # 30% of samples
+sampler.add_component("high", mean=8.0, std=1.0, weight=0.7)  # 70% of samples
 
-# Generate some samples
-for i in range(5):
-    value = sampler.sample()
-    print(f"Sample {i+1}: {value:.2f}")
+# Sample from the mixture
+samples = sampler.sample_multiple(10)
+print(f"Samples: {samples}")
+
+# Check normalized weights
+info = sampler.get_mixture_info()
+for name, data in info.items():
+    print(f"{name}: normalized_weight={data['normalized_weight']:.3f}")
 ```
 
-### Multiple Distributions
+### Sleep Pattern Modeling
 
 ```python
 from gaussian_sleep_sampler import GaussianSampler
 
-# Create sampler for different sleep patterns
+# Model population sleep patterns as multimodal distribution
 sleep_sampler = GaussianSampler()
 
-# Add different sleep duration distributions
-sleep_sampler.add_distribution("weekend", mean=9.0, std=1.0, lower_bound=7.0, upper_bound=12.0)
-sleep_sampler.add_distribution("weekday", mean=7.5, std=0.5, lower_bound=6.0, upper_bound=9.0)
-sleep_sampler.add_distribution("nap", mean=0.5, std=0.2, lower_bound=0.1, upper_bound=2.0)
+# Add different sleep types with population percentages
+sleep_sampler.add_component("short_sleeper", mean=6.5, std=0.3, weight=0.4,
+                           lower_bound=5.5, upper_bound=7.0)
+sleep_sampler.add_component("normal_sleeper", mean=7.5, std=0.4, weight=0.5,
+                           lower_bound=6.5, upper_bound=8.5)
+sleep_sampler.add_component("long_sleeper", mean=9.0, std=0.5, weight=0.1,
+                           lower_bound=8.0, upper_bound=10.5)
 
-# Sample from each
-weekend_sleep = sleep_sampler.sample_from("weekend")
-weekday_sleep = sleep_sampler.sample_from("weekday")
-nap_duration = sleep_sampler.sample_from("nap")
+# Sample sleep durations
+for day in ["Mon", "Tue", "Wed", "Thu", "Fri"]:
+    duration = sleep_sampler.sample()
+    print(f"{day}: {duration:.1f} hours")
 
-print(f"Weekend sleep: {weekend_sleep:.1f} hours")
-print(f"Weekday sleep: {weekday_sleep:.1f} hours")
-print(f"Nap duration: {nap_duration:.1f} hours")
-```
-
-## License
+# Show expected distribution
+counts = sleep_sampler.get_component_samples(100)
+print(f"Per 100 people: {counts}")
+```## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
