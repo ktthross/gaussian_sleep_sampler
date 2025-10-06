@@ -2,37 +2,32 @@
 
 import math
 import random
+from dataclasses import dataclass
 
 
+@dataclass
 class GaussianComponent:
     """A component in a Gaussian mixture model."""
 
-    def __init__(
-        self,
-        name: str,
-        mean: float,
-        std: float,
-        weight: float = 1.0,
-        lower_bound: float | None = None,
-        upper_bound: float | None = None,
-    ) -> None:
-        if std <= 0:
+    name: str
+    mean: float
+    std: float
+    weight: float = 1.0
+    lower_bound: float | None = None
+    upper_bound: float | None = None
+
+    def __post_init__(self) -> None:
+        """Validate component parameters after initialization."""
+        if self.std <= 0:
             raise ValueError("Standard deviation must be positive")
-        if weight <= 0:
+        if self.weight <= 0:
             raise ValueError("Weight must be positive")
         if (
-            lower_bound is not None
-            and upper_bound is not None
-            and lower_bound >= upper_bound
+            self.lower_bound is not None
+            and self.upper_bound is not None
+            and self.lower_bound >= self.upper_bound
         ):
             raise ValueError("Lower bound must be less than upper bound")
-
-        self.name = name
-        self.mean = mean
-        self.std = std
-        self.weight = weight
-        self.lower_bound = lower_bound
-        self.upper_bound = upper_bound
 
     def __repr__(self) -> str:
         """String representation of the component."""
