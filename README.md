@@ -60,7 +60,7 @@ GaussianSampler(mean=None, std=None, lower_bound=None, upper_bound=None, max_att
 
 **Parameters:**
 - `mean` (float, optional): Mean of the default distribution
-- `std` (float, optional): Standard deviation of the default distribution  
+- `std` (float, optional): Standard deviation of the default distribution
 - `lower_bound` (float, optional): Lower bound for sampling
 - `upper_bound` (float, optional): Upper bound for sampling
 - `max_attempts` (int): Maximum attempts for bounded sampling (default: 1000)
@@ -143,7 +143,7 @@ weekday_sleep = sleep_sampler.sample_from("weekday")
 nap_duration = sleep_sampler.sample_from("nap")
 
 print(f"Weekend sleep: {weekend_sleep:.1f} hours")
-print(f"Weekday sleep: {weekday_sleep:.1f} hours")  
+print(f"Weekday sleep: {weekday_sleep:.1f} hours")
 print(f"Nap duration: {nap_duration:.1f} hours")
 ```
 
@@ -161,7 +161,9 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## Development
 
-To set up for development:
+This package uses modern Python development practices with automatic formatting and linting.
+
+### Setup
 
 ```bash
 # Clone the repository
@@ -171,9 +173,28 @@ cd gaussian-sleep-sampler
 # Install in development mode with dev dependencies
 pip install -e ".[dev]"
 
+# Install pre-commit hooks for automatic formatting/linting
+pre-commit install
+```
+
+### Tools
+
+- **Ruff**: Used for both linting and formatting (replaces black + flake8)
+- **MyPy**: Type checking
+- **Pre-commit**: Automatic code quality checks on commit
+
+### Usage
+
+```bash
 # Run tests
 pytest
 
 # Run the example
 python examples/basic_usage.py
+
+# Manual formatting/linting (automatically run on commit)
+ruff format .
+ruff check --fix .
 ```
+
+The pre-commit hooks will automatically format and lint your code when you commit. If you're using VS Code, the provided settings will format and fix issues on save.
