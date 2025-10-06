@@ -100,13 +100,13 @@ Sample multiple values from the default distribution.
 **Parameters:**
 - `n` (int): Number of values to sample
 
-**Returns:** `List[float]` - List of sampled values
+**Returns:** `list[float]` - List of sampled values
 
 ##### `sample_all()`
 
 Sample one value from each distribution.
 
-**Returns:** `Dict[str, float]` - Dictionary mapping distribution names to sampled values
+**Returns:** `dict[str, float]` - Dictionary mapping distribution names to sampled values
 
 ## Examples
 
@@ -174,12 +174,6 @@ pip install -e ".[dev]"
 # Run tests
 pytest
 
-# Run linting
-black gaussian_sleep_sampler tests
-flake8 gaussian_sleep_sampler tests
-mypy gaussian_sleep_sampler
-
-# Run pre-commit hooks
-pre-commit install
-pre-commit run --all-files
+# Run the example
+python examples/basic_usage.py
 ```

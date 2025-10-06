@@ -8,7 +8,6 @@ Python functions.
 
 import math
 import random
-from typing import Dict, List, Optional, Union
 
 
 class GaussianDistribution:
@@ -18,16 +17,16 @@ class GaussianDistribution:
     Attributes:
         mean (float): The mean of the distribution
         std (float): The standard deviation of the distribution
-        lower_bound (Optional[float]): Lower bound for sampling
-        upper_bound (Optional[float]): Upper bound for sampling
+        lower_bound (float | None): Lower bound for sampling
+        upper_bound (float | None): Upper bound for sampling
     """
     
     def __init__(
         self,
         mean: float,
         std: float,
-        lower_bound: Optional[float] = None,
-        upper_bound: Optional[float] = None,
+        lower_bound: float | None = None,
+        upper_bound: float | None = None,
     ) -> None:
         """
         Initialize a Gaussian distribution.
@@ -72,10 +71,10 @@ class GaussianSampler:
     
     def __init__(
         self,
-        mean: Optional[float] = None,
-        std: Optional[float] = None,
-        lower_bound: Optional[float] = None,
-        upper_bound: Optional[float] = None,
+        mean: float | None = None,
+        std: float | None = None,
+        lower_bound: float | None = None,
+        upper_bound: float | None = None,
         max_attempts: int = 1000,
     ) -> None:
         """
@@ -92,8 +91,8 @@ class GaussianSampler:
             ValueError: If only one of mean/std is provided or if bounds are invalid
         """
         self.max_attempts = max_attempts
-        self.distributions: Dict[str, GaussianDistribution] = {}
-        self._default_distribution: Optional[GaussianDistribution] = None
+        self.distributions: dict[str, GaussianDistribution] = {}
+        self._default_distribution: GaussianDistribution | None = None
         
         # Set up default distribution if parameters are provided
         if mean is not None or std is not None:
@@ -108,8 +107,8 @@ class GaussianSampler:
         name: str,
         mean: float,
         std: float,
-        lower_bound: Optional[float] = None,
-        upper_bound: Optional[float] = None,
+        lower_bound: float | None = None,
+        upper_bound: float | None = None,
     ) -> None:
         """
         Add a named distribution to the sampler.
@@ -141,7 +140,7 @@ class GaussianSampler:
             raise KeyError(f"Distribution '{name}' not found")
         del self.distributions[name]
     
-    def list_distributions(self) -> List[str]:
+    def list_distributions(self) -> list[str]:
         """
         Get a list of all distribution names.
         
@@ -150,7 +149,7 @@ class GaussianSampler:
         """
         return list(self.distributions.keys())
     
-    def get_distribution_info(self, name: str) -> Dict[str, Union[float, None]]:
+    def get_distribution_info(self, name: str) -> dict[str, float | None]:
         """
         Get information about a named distribution.
         
@@ -271,7 +270,7 @@ class GaussianSampler:
         
         return self._sample_bounded(self.distributions[name])
     
-    def sample_multiple(self, n: int) -> List[float]:
+    def sample_multiple(self, n: int) -> list[float]:
         """
         Sample multiple values from the default distribution.
         
@@ -289,7 +288,7 @@ class GaussianSampler:
         
         return [self.sample() for _ in range(n)]
     
-    def sample_multiple_from(self, name: str, n: int) -> List[float]:
+    def sample_multiple_from(self, name: str, n: int) -> list[float]:
         """
         Sample multiple values from a named distribution.
         
@@ -309,7 +308,7 @@ class GaussianSampler:
         
         return [self.sample_from(name) for _ in range(n)]
     
-    def sample_all(self) -> Dict[str, float]:
+    def sample_all(self) -> dict[str, float]:
         """
         Sample one value from each named distribution.
         
@@ -318,7 +317,7 @@ class GaussianSampler:
         """
         return {name: self.sample_from(name) for name in self.distributions}
     
-    def sample_all_multiple(self, n: int) -> Dict[str, List[float]]:
+    def sample_all_multiple(self, n: int) -> dict[str, list[float]]:
         """
         Sample multiple values from each named distribution.
         

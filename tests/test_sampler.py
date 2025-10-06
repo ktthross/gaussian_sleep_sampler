@@ -4,7 +4,6 @@ Tests for the Gaussian Sleep Sampler package.
 
 import math
 import pytest
-from typing import List
 
 from gaussian_sleep_sampler import GaussianSampler
 from gaussian_sleep_sampler.sampler import GaussianDistribution
