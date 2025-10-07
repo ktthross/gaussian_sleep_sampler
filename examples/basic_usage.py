@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Basic usage examples for gaussian_sleep_sampler."""
 
 from gaussian_sleep_sampler import GaussianSampler, GaussianComponent
