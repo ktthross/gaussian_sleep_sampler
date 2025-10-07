@@ -92,18 +92,20 @@ class TestGaussianSampler:
     def test_add_component(self) -> None:
         """Test adding components to the sampler."""
         sampler = GaussianSampler()
-        sampler.add_component("test", mean=0.0, std=1.0, weight=1.0)
+        component = GaussianComponent("test", mean=0.0, std=1.0, weight=1.0)
+        sampler.add_component(component)
 
         assert "test" in sampler.components
-        component = sampler.components["test"]
-        assert component.mean == 0.0
-        assert component.std == 1.0
-        assert component.weight == 1.0
+        stored_component = sampler.components["test"]
+        assert stored_component.mean == 0.0
+        assert stored_component.std == 1.0
+        assert stored_component.weight == 1.0
 
     def test_sample_from_component(self) -> None:
         """Test sampling from a specific component."""
         sampler = GaussianSampler()
-        sampler.add_component("test", mean=0.0, std=1.0, weight=1.0)
+        component = GaussianComponent("test", mean=0.0, std=1.0, weight=1.0)
+        sampler.add_component(component)
 
         sample = sampler.sample_from_component("test")
         assert isinstance(sample, float)
@@ -111,7 +113,8 @@ class TestGaussianSampler:
     def test_sample_multiple_from_component(self) -> None:
         """Test sampling multiple values from a specific component."""
         sampler = GaussianSampler()
-        sampler.add_component("test", mean=0.0, std=1.0, weight=1.0)
+        component = GaussianComponent("test", mean=0.0, std=1.0, weight=1.0)
+        sampler.add_component(component)
 
         samples = sampler.sample_multiple_from_component("test", 5)
         assert len(samples) == 5
@@ -120,8 +123,10 @@ class TestGaussianSampler:
     def test_sample_mixture(self) -> None:
         """Test sampling from the mixture."""
         sampler = GaussianSampler()
-        sampler.add_component("comp1", mean=0.0, std=1.0, weight=1.0)
-        sampler.add_component("comp2", mean=10.0, std=1.0, weight=1.0)
+        comp1 = GaussianComponent("comp1", mean=0.0, std=1.0, weight=1.0)
+        comp2 = GaussianComponent("comp2", mean=10.0, std=1.0, weight=1.0)
+        sampler.add_component(comp1)
+        sampler.add_component(comp2)
 
         sample = sampler.sample()
         assert isinstance(sample, float)
@@ -129,8 +134,10 @@ class TestGaussianSampler:
     def test_sample_multiple_mixture(self) -> None:
         """Test sampling multiple values from the mixture."""
         sampler = GaussianSampler()
-        sampler.add_component("comp1", mean=0.0, std=1.0, weight=1.0)
-        sampler.add_component("comp2", mean=10.0, std=1.0, weight=1.0)
+        comp1 = GaussianComponent("comp1", mean=0.0, std=1.0, weight=1.0)
+        comp2 = GaussianComponent("comp2", mean=10.0, std=1.0, weight=1.0)
+        sampler.add_component(comp1)
+        sampler.add_component(comp2)
 
         samples = sampler.sample_multiple(10)
         assert len(samples) == 10
@@ -139,8 +146,10 @@ class TestGaussianSampler:
     def test_weight_normalization(self) -> None:
         """Test that weights are properly normalized."""
         sampler = GaussianSampler()
-        sampler.add_component("comp1", mean=0.0, std=1.0, weight=2.0)
-        sampler.add_component("comp2", mean=5.0, std=1.0, weight=8.0)
+        comp1 = GaussianComponent("comp1", mean=0.0, std=1.0, weight=2.0)
+        comp2 = GaussianComponent("comp2", mean=5.0, std=1.0, weight=8.0)
+        sampler.add_component(comp1)
+        sampler.add_component(comp2)
 
         info = sampler.get_mixture_info()
         # Weights should be normalized: 2/(2+8)=0.2, 8/(2+8)=0.8

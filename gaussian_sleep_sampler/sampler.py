@@ -4,7 +4,6 @@ import math
 import random
 from dataclasses import dataclass
 
-
 @dataclass
 class GaussianComponent:
     """A component in a Gaussian mixture model."""

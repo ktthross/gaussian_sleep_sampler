@@ -21,14 +21,14 @@ pip install gaussian-sleep-sampler
 ## Quick Start
 
 ```python
-from gaussian_sleep_sampler import GaussianSampler
+from gaussian_sleep_sampler import GaussianSampler, GaussianComponent
 
 # Create a multimodal sampler
 sampler = GaussianSampler()
 
 # Add components with different weights (automatically normalized)
-sampler.add_component("low", mean=2.0, std=0.5, weight=0.3)
-sampler.add_component("high", mean=8.0, std=1.0, weight=0.7)
+sampler.add_component(GaussianComponent("low", mean=2.0, std=0.5, weight=0.3))
+sampler.add_component(GaussianComponent("high", mean=8.0, std=1.0, weight=0.7))
 
 # Sample from the mixture (selects components based on normalized weights)
 value = sampler.sample()
@@ -49,37 +49,46 @@ print(f"Mixture components: {mixture_info}")
 
 ## API Reference
 
-### GaussianSampler
+### GaussianComponent
 
-The main class for multimodal Gaussian sampling.
+A dataclass representing a component in a Gaussian mixture model.
 
 #### Constructor
 
 ```python
-GaussianSampler(mean=None, std=None, weight=1.0, lower_bound=None, upper_bound=None, max_attempts=1000)
+GaussianComponent(name, mean, std, weight=1.0, lower_bound=None, upper_bound=None)
 ```
-
-**Parameters:**
-- `mean` (float, optional): Mean of the initial component
-- `std` (float, optional): Standard deviation of the initial component
-- `weight` (float): Weight of the initial component (default: 1.0)
-- `lower_bound` (float, optional): Lower bound for the initial component
-- `upper_bound` (float, optional): Upper bound for the initial component
-- `max_attempts` (int): Maximum attempts for bounded sampling (default: 1000)
-
-#### Methods
-
-##### `add_component(name, mean, std, weight=1.0, lower_bound=None, upper_bound=None)`
-
-Add a named component to the multimodal sampler.
 
 **Parameters:**
 - `name` (str): Name of the component
 - `mean` (float): Mean of the Gaussian component
-- `std` (float): Standard deviation of the component
-- `weight` (float): Weight of this component (will be normalized, default: 1.0)
+- `std` (float): Standard deviation of the component (must be positive)
+- `weight` (float): Weight of this component (must be positive, default: 1.0)
 - `lower_bound` (float, optional): Lower bound for this component
 - `upper_bound` (float, optional): Upper bound for this component
+
+### GaussianSampler
+
+The main class for multimodal Gaussian sampling.
+
+#### GaussianSampler Constructor
+
+```python
+GaussianSampler(gaussian_distribution=None, max_attempts=1000)
+```
+
+**Parameters:**
+- `gaussian_distribution` (GaussianComponent | list[GaussianComponent], optional): Initial component(s) to add to the sampler
+- `max_attempts` (int): Maximum attempts for bounded sampling (default: 1000)
+
+#### Methods
+
+##### `add_component(component)`
+
+Add a GaussianComponent to the multimodal sampler.
+
+**Parameters:**
+- `component` (GaussianComponent): The GaussianComponent to add to the sampler
 
 ##### `sample()`
 
@@ -125,12 +134,12 @@ Get expected number of samples from each component.
 ### Basic Multimodal Sampling
 
 ```python
-from gaussian_sleep_sampler import GaussianSampler
+from gaussian_sleep_sampler import GaussianSampler, GaussianComponent
 
 # Create a bimodal sampler (two peaks)
 sampler = GaussianSampler()
-sampler.add_component("low", mean=2.0, std=0.5, weight=0.3)   # 30% of samples
-sampler.add_component("high", mean=8.0, std=1.0, weight=0.7)  # 70% of samples
+sampler.add_component(GaussianComponent("low", mean=2.0, std=0.5, weight=0.3))   # 30% of samples
+sampler.add_component(GaussianComponent("high", mean=8.0, std=1.0, weight=0.7))  # 70% of samples
 
 # Sample from the mixture
 samples = sampler.sample_multiple(10)
@@ -145,18 +154,18 @@ for name, data in info.items():
 ### Sleep Pattern Modeling
 
 ```python
-from gaussian_sleep_sampler import GaussianSampler
+from gaussian_sleep_sampler import GaussianSampler, GaussianComponent
 
 # Model population sleep patterns as multimodal distribution
 sleep_sampler = GaussianSampler()
 
 # Add different sleep types with population percentages
-sleep_sampler.add_component("short_sleeper", mean=6.5, std=0.3, weight=0.4,
-                           lower_bound=5.5, upper_bound=7.0)
-sleep_sampler.add_component("normal_sleeper", mean=7.5, std=0.4, weight=0.5,
-                           lower_bound=6.5, upper_bound=8.5)
-sleep_sampler.add_component("long_sleeper", mean=9.0, std=0.5, weight=0.1,
-                           lower_bound=8.0, upper_bound=10.5)
+sleep_sampler.add_component(GaussianComponent("short_sleeper", mean=6.5, std=0.3, weight=0.4,
+                                             lower_bound=5.5, upper_bound=7.0))
+sleep_sampler.add_component(GaussianComponent("normal_sleeper", mean=7.5, std=0.4, weight=0.5,
+                                             lower_bound=6.5, upper_bound=8.5))
+sleep_sampler.add_component(GaussianComponent("long_sleeper", mean=9.0, std=0.5, weight=0.1,
+                                             lower_bound=8.0, upper_bound=10.5))
 
 # Sample sleep durations
 for day in ["Mon", "Tue", "Wed", "Thu", "Fri"]:
