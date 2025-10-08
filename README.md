@@ -26,6 +26,24 @@ For plotting functionality, install with plotting dependencies:
 pip install "gaussian-sleep-sampler[plotting]"
 ```
 
+For development (testing, linting, type checking), install with dev dependencies:
+
+```bash
+pip install "gaussian-sleep-sampler[dev]"
+```
+
+For both plotting and development dependencies:
+
+```bash
+pip install "gaussian-sleep-sampler[dev,plotting]"
+```
+
+For local development (editable install):
+
+```bash
+pip install -e ".[dev,plotting]"
+```
+
 Or install the plotting dependencies separately:
 
 ```bash
