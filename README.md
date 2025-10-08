@@ -5,12 +5,8 @@ A Python package for sampling from multimodal Gaussian distributions with config
 ## Features
 
 - **Multimodal sampling**: Sample from mixtures of Gaussian distributions
-- **Normalized weights**: Component weights automatically normalized to sum to 1
-- **Configurable parameters**: Mean, standard deviation, and weight for each component
 - **Bounded sampling**: Hard upper and lower bounds with rejection sampling
 - **Pure Python**: No external dependencies, uses only native Python functions
-- **Type hints**: Full type annotation support for Python 3.10+
-- **Comprehensive API**: Easy component management and mixture analysis
 
 ## Installation
 
@@ -42,12 +38,6 @@ For local development (editable install):
 
 ```bash
 pip install -e ".[dev,plotting]"
-```
-
-Or install the plotting dependencies separately:
-
-```bash
-pip install matplotlib numpy
 ```
 
 ## Quick Start
