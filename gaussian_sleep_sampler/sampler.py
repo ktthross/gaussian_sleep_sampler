@@ -4,7 +4,6 @@ import math
 import random
 from dataclasses import dataclass
 
-
 @dataclass
 class GaussianComponent:
     """A component in a Gaussian mixture model."""
@@ -45,42 +44,37 @@ class GaussianSampler:
 
     def __init__(
         self,
-        mean: float | None = None,
-        std: float | None = None,
-        weight: float = 1.0,
-        lower_bound: float | None = None,
-        upper_bound: float | None = None,
+        gaussian_distribution: GaussianComponent | list[GaussianComponent] | None = None,
         max_attempts: int = 1000,
     ) -> None:
         self.max_attempts = max_attempts
         self.components: dict[str, GaussianComponent] = {}
         self._normalized_weights: dict[str, float] = {}
 
-        if mean is not None or std is not None:
-            if mean is None or std is None:
-                raise ValueError("Both mean and std must be provided together")
-            self.add_component("default", mean, std, weight, lower_bound, upper_bound)
+        if gaussian_distribution is not None:
+            if isinstance(gaussian_distribution, GaussianComponent):
+                gaussian_distribution = [gaussian_distribution]
+            for comp in gaussian_distribution:
+                if not isinstance(comp, GaussianComponent):
+                    raise TypeError("Expected GaussianComponent or list of GaussianComponent")
+                self.add_component(
+                    comp
+                )
 
     def add_component(
         self,
-        name: str,
-        mean: float,
-        std: float,
-        weight: float = 1.0,
-        lower_bound: float | None = None,
-        upper_bound: float | None = None,
+        component: GaussianComponent
     ) -> None:
         """Add a component to the mixture."""
-        if name in self.components:
-            raise ValueError(f"Component '{name}' already exists")
-        component = GaussianComponent(name, mean, std, weight, lower_bound, upper_bound)
-        self.components[name] = component
+        if component.name in self.components:
+            raise ValueError(f"Component '{component.name}' already exists")
+        self.components[component.name] = component
         self._normalize_weights()
 
     def remove_component(self, name: str) -> None:
         """Remove a component from the mixture."""
         if name not in self.components:
-            raise ValueError(f"Component '{name}' does not exist")
+            return
         del self.components[name]
         self._normalize_weights()
 
@@ -92,15 +86,7 @@ class GaussianSampler:
         """Get component information."""
         if name not in self.components:
             raise KeyError(f"Component '{name}' not found")
-        component = self.components[name]
-        return {
-            "mean": component.mean,
-            "std": component.std,
-            "weight": component.weight,
-            "normalized_weight": self._normalized_weights.get(name, 0.0),
-            "lower_bound": component.lower_bound,
-            "upper_bound": component.upper_bound,
-        }
+        return vars(self.components[name]) | {"normalized_weight": self._normalized_weights.get(name, 0.0)}
 
     def get_mixture_info(self) -> dict[str, dict[str, float | None]]:
         """Get information for all components."""

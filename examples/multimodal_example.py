@@ -3,7 +3,7 @@
 Example demonstrating multimodal Gaussian sampling.
 """
 
-from gaussian_sleep_sampler import GaussianSampler
+from gaussian_sleep_sampler import GaussianSampler, GaussianComponent
 
 
 def basic_multimodal_example() -> None:
@@ -14,8 +14,8 @@ def basic_multimodal_example() -> None:
     sampler = GaussianSampler()
 
     # Add components: 30% weight around 2.0, 70% weight around 8.0
-    sampler.add_component("low", mean=2.0, std=0.5, weight=0.3)
-    sampler.add_component("high", mean=8.0, std=1.0, weight=0.7)
+    sampler.add_component(GaussianComponent("low", mean=2.0, std=0.5, weight=0.3))
+    sampler.add_component(GaussianComponent("high", mean=8.0, std=1.0, weight=0.7))
 
     print(f"Sampler: {sampler}")
 
@@ -42,18 +42,13 @@ def sleep_pattern_multimodal() -> None:
     sleep_sampler = GaussianSampler()
 
     sleep_sampler.add_component(
-        "short_sleeper", mean=6.5, std=0.3, weight=0.4, lower_bound=5.5, upper_bound=7.0
+        GaussianComponent("short_sleeper", mean=6.5, std=0.3, weight=0.4, lower_bound=5.5, upper_bound=7.0)
     )
     sleep_sampler.add_component(
-        "normal_sleeper",
-        mean=7.5,
-        std=0.4,
-        weight=0.5,
-        lower_bound=6.5,
-        upper_bound=8.5,
+        GaussianComponent("normal_sleeper", mean=7.5, std=0.4, weight=0.5, lower_bound=6.5, upper_bound=8.5)
     )
     sleep_sampler.add_component(
-        "long_sleeper", mean=9.0, std=0.5, weight=0.1, lower_bound=8.0, upper_bound=10.5
+        GaussianComponent("long_sleeper", mean=9.0, std=0.5, weight=0.1, lower_bound=8.0, upper_bound=10.5)
     )
 
     print(f"Sleep sampler: {sleep_sampler}")
@@ -78,10 +73,10 @@ def bimodal_with_bounds() -> None:
 
     # 60% fast responses around 0.5 seconds, 40% slow around 2.0 seconds
     response_sampler.add_component(
-        "fast", mean=0.5, std=0.1, weight=0.6, lower_bound=0.2, upper_bound=0.8
+        GaussianComponent("fast", mean=0.5, std=0.1, weight=0.6, lower_bound=0.2, upper_bound=0.8)
     )
     response_sampler.add_component(
-        "slow", mean=2.0, std=0.3, weight=0.4, lower_bound=1.2, upper_bound=3.0
+        GaussianComponent("slow", mean=2.0, std=0.3, weight=0.4, lower_bound=1.2, upper_bound=3.0)
     )
 
     print(f"Response time sampler: {response_sampler}")
